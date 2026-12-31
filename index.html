@@ -196,20 +196,22 @@ function przelicz() {
   if (!dVal || isNaN(d) || d < 150 || d > 320) { document.getElementById('err-dlugo').style.display = 'block'; ok = false; }
   if (!ok) return;
 
+  // Orientacja nie wpływa na cenę: a = krótszy bok, b = dłuższy
+  const a = Math.min(s, d), b = Math.max(s, d);
   const lista = CENY[model][wariant];
-  const jestStd = lista.some(([sw, dl]) => sw === s && dl === d);
+  const jestStd = lista.some(([sw, dl]) => sw === a && dl === b);
   let labelCena;
 
   if (jestStd) {
-    const std = lista.find(([sw, dl]) => sw === s && dl === d);
+    const std = lista.find(([sw, dl]) => sw === a && dl === b);
     labelCena = std[2].toLocaleString('pl-PL') + ' zł';
   } else {
     let best = null, bestPow = 0;
     lista.forEach(([sw, dl, cena]) => {
-      if (sw <= s && dl <= d) { const p = sw*dl; if (p > bestPow) { bestPow = p; best = [sw,dl,cena]; } }
+      if (sw <= a && dl <= b) { const p = sw*dl; if (p > bestPow) { bestPow = p; best = [sw,dl,cena]; } }
     });
     if (!best) best = lista[0];
-    const wzrost = (s * d) / (best[0] * best[1]);
+    const wzrost = (a * b) / (best[0] * best[1]);
     const base = best[2] * wzrost;
     const mn = Math.round(base * 1.05 / 10) * 10;
     const mx = Math.round(base * 1.10 / 10) * 10;
